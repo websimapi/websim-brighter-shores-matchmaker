@@ -118,11 +118,15 @@ label {
   margin-bottom: 5px;
 }
 
-select {
+select, textarea {
   width: 100%;
   padding: 8px;
   border-radius: 4px;
   border: 1px solid #ccc;
+}
+
+textarea {
+  resize: vertical;
 }
 
 button[type="submit"] {
