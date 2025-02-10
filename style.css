@@ -8,7 +8,7 @@ body {
 }
 
 header {
-  background: linear-gradient(to right, #4facfe, #00f2fe);
+  background: linear-gradient(to right, #ffd700, #1e90ff);
   padding: 20px;
   text-align: center;
   color: #fff;
@@ -50,16 +50,98 @@ main {
   padding: 20px;
 }
 
+/* Matchmaker Form */
+.form-group {
+  margin-bottom: 15px;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+}
+
+select, textarea {
+  width: 100%;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button[type="submit"] {
+  padding: 10px 20px;
+  border: none;
+  background: #ffd700;
+  color: #333;
+  font-size: 1em;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+button[type="submit"]:hover {
+  background: #1e90ff;
+}
+
+.match-result {
+  margin-top: 20px;
+  padding: 20px;
+  border: 2px solid #ffd700;
+  border-radius: 8px;
+  background: #fff;
+  text-align: center;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.hidden {
+  display: none;
+}
+
+/* Role Card */
+.role-card {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 10px;
+  margin-top: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  background: #fff;
+}
+
 /* Episodes & Professions */
 .episode {
   margin-bottom: 40px;
+  padding: 15px;
+  border-radius: 8px;
 }
 
-.episode h3 {
-  border-bottom: 2px solid #4facfe;
-  padding-bottom: 5px;
+/* Episode specific styles */
+.episode.hopeport {
+  background: #fff8e1; /* Sandy beige */
+  border-left: 5px solid #ffd700; /* Golden yellow */
 }
 
+.episode.hopeforest {
+  background: #e8f5e9; /* Light, natural green */
+  border-left: 5px solid #2e7d32; /* Dark green */
+}
+
+.episode.mantuban {
+  background: #424242; /* Dark, rugged */
+  border-left: 5px solid #ff8c00; /* Fiery orange */
+  color: #fff;
+}
+
+.episode.crenopolis {
+  background: #f5f5f5; /* Elegant light gray */
+  border-left: 5px solid #1e88e5; /* Regal blue */
+}
+
+/* Role list styles */
 .role-list {
   display: flex;
   flex-wrap: wrap;
@@ -79,9 +161,9 @@ main {
 }
 
 .role-icon {
-  width: 50px;
-  height: 50px;
-  background: #4facfe;
+  width: 40px;
+  height: 40px;
+  background: #ffd700;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -108,55 +190,11 @@ main {
   font-size: 1.2em;
 }
 
-/* Matchmaker Form */
-.form-group {
-  margin-bottom: 15px;
-}
-
-label {
-  display: block;
-  margin-bottom: 5px;
-}
-
-select, textarea {
-  width: 100%;
-  padding: 8px;
-  border-radius: 4px;
-  border: 1px solid #ccc;
-}
-
-textarea {
-  resize: vertical;
-}
-
-button[type="submit"] {
-  padding: 10px 20px;
-  border: none;
-  background: #4facfe;
-  color: #fff;
-  font-size: 1em;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-button[type="submit"]:hover {
-  background: #00f2fe;
-}
-
-.match-result {
-  margin-top: 20px;
-  padding: 20px;
-  border: 2px solid #4facfe;
-  border-radius: 8px;
-  background: #fff;
-  text-align: center;
-  animation: fadeIn 0.5s ease-in-out;
-}
-
-.hidden {
-  display: none;
-}
+/* Rarity Classes for role icons */
+.role-icon.common { border: 2px solid green; }
+.role-icon.uncommon { border: 2px solid blue; }
+.role-icon.rare { border: 2px solid purple; }
+.role-icon.epic { border: 2px solid orange; }
 
 /* Footer */
 footer {
