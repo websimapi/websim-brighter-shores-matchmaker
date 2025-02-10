@@ -1,5 +1,8 @@
 // Wait for the DOM to load before attaching event listeners
 document.addEventListener('DOMContentLoaded', () => {
+  // Initial update for all role icons on page load
+  updateRoleIcons();
+
   document.getElementById('matchForm').addEventListener('submit', function(event) {
     event.preventDefault(); // Prevent form submit
     
@@ -64,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
     matchResultDiv.innerHTML = `
       <h3>Your Match: ${matchedRole}</h3>
       <div class="role-card">
-        <div class="role-icon" data-role="${matchedRole}">${matchedRole.charAt(0)}</div>
+        <div class="role-icon" data-role="${matchedRole}"></div>
         <div class="role-info">
           <h4>${matchedRole}</h4>
           <p>${roleDescriptions[matchedRole] || ""}</p>
@@ -73,5 +76,39 @@ document.addEventListener('DOMContentLoaded', () => {
       <p>Based on your primary profession of <strong>${primary}</strong>, we suggest a match with <strong>${matchedRole}</strong> for optimal synergy!</p>
     `;
     matchResultDiv.classList.remove('hidden');
+    
+    // Update icons in the newly added match result card
+    updateRoleIcons();
   });
 });
+
+function updateRoleIcons() {
+  const iconMapping = {
+    "Guard": "36px-Guard_icon.webp",
+    "Chef": "36px-Chef_icon.webp",
+    "Fisher": "36px-Fisher_icon.webp",
+    "Forager": "36px-Forager_icon.webp",
+    "Alchemist": "32px-Alchemist_icon.webp",
+    "Scout": "36px-Scout_icon.webp",
+    "Gatherer": "36px-Gatherer_icon.webp",
+    "Woodcutter": "36px-Woodcutter_icon.webp",
+    "Carpenter": "36px-Carpenter_icon.webp",
+    "Minefighter": "36px-Minefighter_icon.webp",
+    "Bonewright": "36px-Bonewright_icon.webp",
+    "Miner": "36px-Miner_icon.webp",
+    "Blacksmith": "36px-Blacksmith_icon.webp",
+    "Stonemason": "30px-Stonemason_icon.webp",
+    "Watchperson": "36px-Watchperson_icon.webp",
+    "Detective": "32px-Detective_icon.webp",
+    "Leatherworker": "36px-Leatherworker_icon.webp",
+    "Merchant": "36px-Merchant_icon.webp"
+  };
+  
+  document.querySelectorAll('.role-icon').forEach(icon => {
+    const role = icon.getAttribute('data-role');
+    const fileName = iconMapping[role];
+    if(fileName) {
+      icon.innerHTML = `<img src="/${fileName}" alt="${role} Icon" />`;
+    }
+  });
+}
