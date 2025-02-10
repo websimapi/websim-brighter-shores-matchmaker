@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateRoleIcons();
 
   document.getElementById('matchForm').addEventListener('submit', async function (event) {
-    event.preventDefault(); // Prevent form submit
+    event.preventDefault(); // Prevent form submission
 
     const primary = document.getElementById('primaryProfession').value;
     const secondary = document.getElementById('secondaryProfession').value;
@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const matchedRole = (matchResponse.match && typeof matchResponse.match === 'string') ? matchResponse.match : "Unknown Role";
       const explanation = (matchResponse.explanation && typeof matchResponse.explanation === 'string') ? matchResponse.explanation : "No explanation provided.";
 
-      // Generate the match result card HTML using AI response
+      // Generate the match result card HTML using the AI response
       matchResultDiv.innerHTML = `
         <h3>Your Match: ${matchedRole}</h3>
         <div class="role-card">
@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
       updateRoleIcons();
     } catch (error) {
       console.error('Error fetching AI match:', error);
-      // Fallback matching logic if AI call fails
+      // Fallback matching logic if the AI call fails
       const fallbackMapping = {
         "Guard": "Minefighter",
         "Chef": "Gatherer",
@@ -62,6 +62,30 @@ document.addEventListener('DOMContentLoaded', () => {
         "Merchant": "Leatherworker"
       };
       let fallbackMatch = fallbackMapping[primary] || "No match found";
+      // If the fallback role appears in the gameplay details, pick an alternate role
+      if (details && details.toLowerCase().includes(fallbackMatch.toLowerCase())) {
+        const availableRoles = Object.keys({
+          "Guard": "36px-Guard_icon.webp",
+          "Chef": "36px-Chef_icon.webp",
+          "Fisher": "36px-Fisher_icon.webp",
+          "Forager": "36px-Forager_icon.webp",
+          "Alchemist": "32px-Alchemist_icon.webp",
+          "Scout": "36px-Scout_icon.webp",
+          "Gatherer": "36px-Gatherer_icon.webp",
+          "Woodcutter": "36px-Woodcutter_icon.webp",
+          "Carpenter": "36px-Carpenter_icon.webp",
+          "Minefighter": "36px-Minefighter_icon.webp",
+          "Bonewright": "36px-Bonewright_icon.webp",
+          "Miner": "36px-Miner_icon.webp",
+          "Blacksmith": "36px-Blacksmith_icon.webp",
+          "Stonemason": "30px-Stonemason_icon.webp",
+          "Watchperson": "36px-Watchperson_icon.webp",
+          "Detective": "32px-Detective_icon.webp",
+          "Leatherworker": "36px-Leatherworker_icon.webp",
+          "Merchant": "36px-Merchant_icon.webp"
+        }).filter(role => role !== primary && !details.toLowerCase().includes(role.toLowerCase()));
+        fallbackMatch = availableRoles.length > 0 ? availableRoles[0] : fallbackMatch;
+      }
       matchResultDiv.innerHTML = `
         <h3>Your Match: ${fallbackMatch}</h3>
         <div class="role-card">
@@ -82,12 +106,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /**
  * Calls the AI language model to get an advanced matchmaking response.
- * It instructs the LLM to respond in valid JSON adhering to the structure below:
+ * It instructs the LLM to respond in valid JSON adhering exactly to the following interface:
  *
  * interface AdvancedMatchResponse {
- *   match: string;        // The best matching role based on user's input.
- *   explanation: string;  // Detailed explanation for the matching decision.
+ *   match: string;        // The best matching role based on the user's inputs.
+ *   explanation: string;  // A detailed explanation for your choice.
  * }
+ *
+ * IMPORTANT: Analyze the inputs carefully. Do NOT choose a role that the player indicates
+ * they plan to pursue in the "Gameplay Details". Instead, select a role that is complementary
+ * to the user's current or planned professions.
  */
 async function getAdvancedMatch(primary, secondary, details) {
   // Define context for role descriptions
@@ -120,6 +148,8 @@ interface AdvancedMatchResponse {
   explanation: string;  // A detailed explanation for your choice.
 }
 
+Important: Analyze the inputs carefully. Do NOT choose a role that the player indicates they plan to pursue in the "Gameplay Details". Instead, select a role that is complementary to the user's current or planned professions.
+
 Inputs:
 - Primary Profession: ${primary}
 - Secondary Profession: ${secondary || "None"}
@@ -128,7 +158,7 @@ Inputs:
 Detailed Role Descriptions:
 ${roleContext}
 
-Based on the above information, determine the most complementary match for the user. Your output must strictly adhere to the JSON format specified.
+Provide the most complementary match that does not conflict with the user's stated gameplay intentions.
 `;
 
   const response = await fetch('/api/ai_completion', {
