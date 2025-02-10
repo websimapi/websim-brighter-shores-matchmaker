@@ -3,25 +3,26 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initial update for all role icons on page load
   updateRoleIcons();
 
-  document.getElementById('matchForm').addEventListener('submit', async function(event) {
+  document.getElementById('matchForm').addEventListener('submit', async function (event) {
     event.preventDefault(); // Prevent form submit
-    
+
     const primary = document.getElementById('primaryProfession').value;
     const secondary = document.getElementById('secondaryProfession').value;
     const details = document.getElementById('gameplayDetails').value.trim();
-    
+
     // Show loading state
     const matchResultDiv = document.getElementById('matchResult');
     matchResultDiv.innerHTML = `<p>Finding your perfect match. Please wait...</p>`;
     matchResultDiv.classList.remove('hidden');
-    
+
     try {
       // Attempt to get an advanced match from the AI language model
       const matchResponse = await getAdvancedMatch(primary, secondary, details);
-      
-      const matchedRole = matchResponse.match;
-      const explanation = matchResponse.explanation;
-      
+
+      // Use fallback defaults if the response is missing expected values
+      const matchedRole = (matchResponse.match && typeof matchResponse.match === 'string') ? matchResponse.match : "Unknown Role";
+      const explanation = (matchResponse.explanation && typeof matchResponse.explanation === 'string') ? matchResponse.explanation : "No explanation provided.";
+
       // Generate the match result card HTML using AI response
       matchResultDiv.innerHTML = `
         <h3>Your Match: ${matchedRole}</h3>
@@ -33,8 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
         <p>Primary Profession Selected: <strong>${primary}</strong></p>
-        ${ secondary ? `<p>Secondary Profession Selected: <strong>${secondary}</strong></p>` : '' }
-        ${ details ? `<p>Your Gameplay Details: ${details}</p>` : '' }
+        ${secondary ? `<p>Secondary Profession Selected: <strong>${secondary}</strong></p>` : ''}
+        ${details ? `<p>Your Gameplay Details: ${details}</p>` : ''}
       `;
       updateRoleIcons();
     } catch (error) {
@@ -71,18 +72,26 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
         <p>Primary Profession Selected: <strong>${primary}</strong></p>
-        ${ secondary ? `<p>Secondary Profession Selected: <strong>${secondary}</strong></p>` : '' }
-        ${ details ? `<p>Your Gameplay Details: ${details}</p>` : '' }
+        ${secondary ? `<p>Secondary Profession Selected: <strong>${secondary}</strong></p>` : ''}
+        ${details ? `<p>Your Gameplay Details: ${details}</p>` : ''}
       `;
       updateRoleIcons();
     }
   });
 });
 
+/**
+ * Calls the AI language model to get an advanced matchmaking response.
+ * It instructs the LLM to respond in valid JSON adhering to the structure below:
+ *
+ * interface AdvancedMatchResponse {
+ *   match: string;        // The best matching role based on user's input.
+ *   explanation: string;  // Detailed explanation for the matching decision.
+ * }
+ */
 async function getAdvancedMatch(primary, secondary, details) {
   // Define context for role descriptions
   const roleContext = `
-Detailed Role Descriptions:
 Guard: Engage in combat to unlock higher-level monsters and gear in the Hopeport area.
 Chef: Prepare various food items that can be sold to the Head Chef or utilized in bounties.
 Fisher: Catch fish to sell to the Fishmonger or use in Chef recipes.
@@ -102,19 +111,26 @@ Detective: Apprehend thieves, conduct investigations, unlock crime den raids, an
 Leatherworker: Process hides into leathers for use in armor crafting.
 Merchant: Complete bounties, initiate ventures to acquire rare items for various recipes, and earn discounts at the Hide Stall.
   `;
-  
-  const promptMessage = `
-You are an advanced matchmaking AI for a game that pairs adventurers based on their professions and gameplay style.
-User's primary profession: ${primary}
-User's secondary profession: ${secondary || "None"}
-User's gameplay details: ${details || "Not provided"}
-Context of game roles and their descriptions:
-${roleContext}
-Based on the above information, determine the best matching role that would complement the user's chosen professions and gameplay style. Provide a detailed explanation for your choice.
 
-Return your answer as a valid JSON object.
-  `;
-  
+  const promptMessage = `
+Please return your advanced matchmaking decision as valid JSON conforming exactly to the following TypeScript interface:
+
+interface AdvancedMatchResponse {
+  match: string;        // The best matching role based on the user's inputs.
+  explanation: string;  // A detailed explanation for your choice.
+}
+
+Inputs:
+- Primary Profession: ${primary}
+- Secondary Profession: ${secondary || "None"}
+- Gameplay Details: ${details || "Not provided"}
+
+Detailed Role Descriptions:
+${roleContext}
+
+Based on the above information, determine the most complementary match for the user. Your output must strictly adhere to the JSON format specified.
+`;
+
   const response = await fetch('/api/ai_completion', {
     method: 'POST',
     headers: {
@@ -123,13 +139,20 @@ Return your answer as a valid JSON object.
     },
     body: JSON.stringify({ prompt: promptMessage, data: { primary, secondary, details } })
   });
-  
+
   if (!response.ok) {
     throw new Error('Failed to fetch advanced match');
   }
-  
+
   const data = await response.json();
-  return data;
+
+  // Validate that the response has the expected structure.
+  const advancedMatch = {
+    match: (data.match && typeof data.match === 'string') ? data.match : "Unknown Role",
+    explanation: (data.explanation && typeof data.explanation === 'string') ? data.explanation : "No explanation provided."
+  };
+
+  return advancedMatch;
 }
 
 function updateRoleIcons() {
@@ -153,11 +176,11 @@ function updateRoleIcons() {
     "Leatherworker": "36px-Leatherworker_icon.webp",
     "Merchant": "36px-Merchant_icon.webp"
   };
-  
+
   document.querySelectorAll('.role-icon').forEach(icon => {
     const role = icon.getAttribute('data-role');
     const fileName = iconMapping[role];
-    if(fileName) {
+    if (fileName) {
       icon.innerHTML = `<img src="/${fileName}" alt="${role} Icon" />`;
     }
   });
